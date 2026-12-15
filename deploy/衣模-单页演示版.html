@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang='zh-CN'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>衣模 YIMU — 把挂拍图变成上身图</title>
+<meta name='description' content='面向服装商家的 AI 上身图工具：上传服装挂拍图，选模特与场景，生成可直接上架的商品图。'>
+<link rel='icon' href='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 fill=%22%2324211c%22/%3E%3Cg fill=%22none%22 stroke=%22%23f5efe4%22 stroke-width=%221.3%22%3E%3Ccircle cx=%2212%22 cy=%225%22 r=%221.7%22/%3E%3Cpath d=%22M12 6.7v2.6M12 9.3 4.2 15.2a1.5 1.5 0 0 0 .9 2.7h13.8a1.5 1.5 0 0 0 .9-2.7Z%22/%3E%3C/g%3E%3C/svg%3E'>
+<style>
+:root{--bg:#f5efe4;--pa:#fcfaf5;--ink:#24211c;--s:#5b544a;--mu:#8b8172;--ln:#e2d7c5;--ac:#6e5334;--as:#c9b79c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 'PingFang SC','Microsoft YaHei','Source Han Sans SC',sans-serif;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+.w{max-width:1160px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--ln)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px}
+.bd{font-family:'Songti SC','SimSun',serif;font-size:17px;letter-spacing:.14em;line-height:1}
+.bd i{font-family:Georgia,serif;font-size:10px;letter-spacing:.2em;color:var(--mu);font-style:normal;margin-left:5px}
+nav{display:flex;gap:16px;font-size:13px;color:var(--s)}
+nav a{padding:3px 0;border-bottom:1px solid transparent}nav a:hover{color:var(--ink);border-color:var(--ln)}
+h1,h2,h3{font-family:'Songti SC','SimSun',serif;font-weight:400;margin:0;line-height:1.3}
+h1{font-size:31px}h2{font-size:23px}h3{font-size:16px}
+p{margin:0}
+.ld{color:var(--s);font-size:15px;line-height:1.85}
+.sm{font-size:12px;color:var(--mu);line-height:1.7}
+.cap{font-family:Georgia,serif}
+section{padding:34px 0}
+.hero{display:grid;gap:22px}
+.kick{font-size:12.5px;color:var(--ac);letter-spacing:.06em}
+h1 em{font-style:normal;border-bottom:1px solid var(--as);padding-bottom:1px}
+.ac{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:1px solid transparent;border-radius:2px;font-size:14px;letter-spacing:.04em;cursor:pointer}
+.b1{background:var(--ink);color:#f8f4ea}.b1:hover{background:#3a332b}
+.b2{border-color:#cfc0aa}.b2:hover{border-color:var(--ink);background:#fffdf7}
+.bt:disabled{opacity:.45;cursor:not-allowed}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;border-top:1px solid var(--ln);padding-top:13px}
+.facts b{display:block;font-family:Georgia,serif;font-weight:400;font-size:14.5px}
+.facts span{font-size:11.5px;color:var(--mu);line-height:1.5}
+.cmp{position:relative;aspect-ratio:3/4;max-height:520px;overflow:hidden;border:1px solid var(--ln);border-radius:2px;background:#ece3d4;--pos:50%}
+.cmp>img,.cmp .rv{position:absolute;inset:0}
+.cmp>img,.rv img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;pointer-events:none;user-select:none}
+.rv{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.lb{position:absolute;top:9px;z-index:3;font-size:10.5px;letter-spacing:.1em;color:#fbf7ee;background:rgba(36,33,28,.66);padding:3px 8px;border-radius:2px;pointer-events:none}
+.l1{left:9px}.l2{right:9px}
+.hd2{position:absolute;top:0;bottom:0;left:var(--pos);width:1px;background:rgba(255,252,245,.9);z-index:4;pointer-events:none}
+.rng{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:5}
+.step{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:13px 0;border-bottom:1px solid var(--ln)}
+.step .n{font-family:Georgia,serif;font-size:11.5px;color:var(--ac);letter-spacing:.1em}
+.step h3{font-family:'PingFang SC','Microsoft YaHei',sans-serif;font-size:15px;font-weight:600;line-height:1.5}
+.step p{font-size:13px;color:var(--s);line-height:1.75}
+.pan{background:var(--pa);border:1px solid var(--ln);border-radius:2px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--ln);font-size:12.5px;letter-spacing:.1em;color:var(--s)}
+.pb{padding:14px}
+.zone{display:grid;place-items:center;gap:6px;text-align:center;min-height:120px;padding:16px;border:1px dashed #cfc0aa;border-radius:2px;background:rgba(255,253,248,.6);cursor:pointer}
+.zone:hover,.zone.over{border-color:var(--ac);background:#fffdf7}
+.zone .t{font-size:13.5px;font-weight:600}
+.zone .n{font-size:11.5px;color:var(--mu);line-height:1.6;max-width:30em}
+.zone input{display:none}
+.th{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.th figure{position:relative;margin:0;aspect-ratio:3/4;border:1px solid var(--ln);overflow:hidden;background:#ece3d4;border-radius:2px}
+.th img{width:100%;height:100%;object-fit:cover}
+.th b{position:absolute;left:4px;top:4px;font-size:10px;font-weight:400;background:rgba(36,33,28,.72);color:#fbf6ec;padding:1px 6px;border-radius:2px}
+.th button{position:absolute;right:4px;bottom:4px;border:1px solid var(--ln);background:rgba(252,250,245,.94);color:var(--s);font-size:10.5px;padding:4px 6px;border-radius:2px;cursor:pointer;min-height:22px}
+.fld{margin-bottom:11px}
+.fld span{display:block;font-size:12px;color:var(--s);margin-bottom:5px}
+.fld span b{color:var(--ink);font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg button{min-height:32px;padding:0 10px;border:1px solid var(--ln);background:rgba(255,253,248,.6);border-radius:2px;font-size:12px;color:var(--s);cursor:pointer}
+.seg button:hover{border-color:#cfc0aa;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#f7f2e7}
+.prg{margin-top:10px;display:none}
+.prg.on{display:block}
+.prg .bar{height:3px;background:#ece3d4;border-radius:2px;overflow:hidden}
+.prg .fill{height:100%;width:0;background:var(--ac);transition:width .35s}
+.prg .tx{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mu);margin-top:6px}
+.prg .tx b{font-family:Georgia,serif;font-weight:400;color:var(--s)}
+.out{display:none;margin-top:11px}
+.out.on{display:block}
+.out .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.out figure{margin:0;border:1px solid var(--ln);border-radius:2px;overflow:hidden;background:#ece3d4}
+.out img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 18%}
+.out .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;background:var(--pa);border-top:1px solid var(--ln);font-size:11px;color:var(--mu)}
+.out .bar a{color:var(--ac);font-size:11.5px}
+.note{margin-top:10px;padding:9px 11px;background:#fbf2e2;border:1px solid #e6d3b3;border-radius:2px;font-size:11.5px;line-height:1.75;color:#6f5226}
+.tiers{display:grid;gap:10px;margin-top:14px}
+.tier{border:1px solid var(--ln);background:var(--pa);border-radius:2px;padding:16px;display:grid;gap:6px;align-content:start}
+.tier.f{border-color:var(--ink)}
+.tier .nm{font-size:12.5px;letter-spacing:.08em;color:var(--ac)}
+.tier .pr{font-family:Georgia,serif;font-size:24px;line-height:1.3}
+.tier .pr span{font-family:'PingFang SC','Microsoft YaHei',sans-serif;font-size:11.5px;color:var(--mu);margin-left:5px}
+.tier p{font-size:12.5px;color:var(--s);line-height:1.7}
+.tier a{justify-self:start;margin-top:4px}
+footer{border-top:1px solid var(--ln);padding:22px 0 40px;margin-top:10px}
+footer .bn{font-family:'Songti SC','SimSun',serif;font-size:16px;letter-spacing:.14em}
+footer p{color:var(--mu);font-size:12px;line-height:1.8;max-width:52em;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:#2b261f;color:#f6f1e6;padding:10px 16px;border-radius:3px;font-size:12.5px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:88vw}
+.toast.on{opacity:1}
+@media(min-width:820px){
+.w{padding:0 30px}
+section{padding:56px 0}
+.hero{grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:42px;align-items:center}
+h1{font-size:44px}h2{font-size:28px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.step{grid-template-columns:1fr;gap:7px;padding:16px 20px 16px 0;border-bottom:1px solid var(--ln);border-right:1px solid var(--ln)}
+.step:last-child{border-right:0}
+.step:first-child{padding-left:0}
+.tiers{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);grid-template-areas:'z o' 'z r'}
+.ph{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class='w hrow'>
+    <a class='bd' href='#top'>衣模<i>YIMU</i></a>
+    <nav><a href='#work'>工作台</a><a href='#flow'>流程</a><a href='#price'>定价</a></nav>
+  </div>
+</header>
+
+<main id='top'>
+
+<section class='hero w'>
+  <div>
+    <p class='kick'>面向服装商家的 AI 上身图工具</p>
+    <h1 style='margin-top:8px'>把挂拍图，<br><em>变成上身图</em></h1>
+    <p class='ld' style='margin-top:12px'>上传一张服装的挂拍或平铺照片，选好模特与场景，直接得到模特穿着这件衣服的成品图。不用约模特，不用租影棚。</p>
+    <div class='ac'><a class='bt b1' href='#work'>进入工作台</a><a class='bt b2' href='#flow'>看流程</a></div>
+    <div class='facts'>
+      <div><b class='cap'>挂拍 / 平铺</b><span>两种原图都能用</span></div>
+      <div><b class='cap'>5 类场景</b><span>影棚到街拍</span></div>
+      <div><b class='cap'>3:4 · 1:1 · 9:16</b><span>上架规格</span></div>
+    </div>
+  </div>
+  <div>
+    <div class='cmp' id='cmp'>
+      <img src='https://aka.doubaocdn.com/s/s1ZzUyoegx' alt='生成结果：模特穿着米色针织连衣裙'>
+      <div class='rv'><img src='https://aka.doubaocdn.com/s/xu4dnWbZ3a' alt='商家上传的挂拍图：两件针织连衣裙'></div>
+      <span class='lb l1'>商家上传</span><span class='lb l2'>生成结果</span>
+      <div class='hd2'></div>
+      <input class='rng' id='rng' type='range' min='0' max='100' value='50' aria-label='拖动对比挂拍原图与生成结果'>
+    </div>
+    <p class='sm' style='margin-top:8px'>向左拖看原图，向右拖看生成结果 · 同一件米色针织连衣裙</p>
+  </div>
+</section>
+
+<section class='w' id='flow'>
+  <h2>三步，从一张衣服照片到可上架的图</h2>
+  <div class='steps' style='margin-top:14px;border-top:1px solid var(--ln)'>
+    <article class='step'><span class='n'>01</span><div><h3>上传服装图</h3><p>挂拍、平铺、详情页截图都能用，最多 5 张，建议补一张背面或面料细节。</p></div></article>
+    <article class='step'><span class='n'>02</span><div><h3>选模特与场景</h3><p>性别、年龄段、身形、肤色、发型、姿态六项可调；场景五类可选。</p></div></article>
+    <article class='step'><span class='n'>03</span><div><h3>生成并下载</h3><p>选比例与数量，批量任务共用一套设定，生成后逐张下载直接用。</p></div></article>
+  </div>
+</section>
+
+<section class='w' id='work' style='padding-top:0'>
+  <h2>生成工作台</h2>
+  <p class='ld' style='margin-top:8px;max-width:48em'>这个线上版跑的是演示流程：上传、设定、进度、结果都是真实交互，最终图像用示例图代替。接真实模型后同一套流程会走生成接口。</p>
+
+  <div class='pan' style='margin-top:16px'>
+    <div class='ph' style='grid-column:1/-1'><span>01 服装图</span><span class='sm' id='cnt'>0 / 5</span></div>
+    <div class='pb' style='grid-area:z'>
+      <label class='zone' id='zone'>
+        <span class='t'>把服装图拖到这里，或点击选择</span>
+        <span class='n'>单张不超过 8MB，JPG / PNG / WebP</span>
+        <input type='file' id='file' accept='image/*' multiple>
+      </label>
+      <div class='th' id='th'></div>
+    </div>
+    <div class='pb' style='grid-area:o'>
+      <div class='fld'><span><b>模特性别</b></span><div class='seg' id='s-gender'></div></div>
+      <div class='fld'><span><b>年龄段</b></span><div class='seg' id='s-age'></div></div>
+      <div class='fld'><span><b>身形</b></span><div class='seg' id='s-body'></div></div>
+      <div class='fld'><span><b>肤色</b></span><div class='seg' id='s-skin'></div></div>
+      <div class='fld'><span><b>发型</b></span><div class='seg' id='s-hair'></div></div>
+      <div class='fld'><span><b>姿态</b></span><div class='seg' id='s-pose'></div></div>
+      <div class='fld'><span><b>场景</b></span><div class='seg' id='s-scene'></div></div>
+      <div class='fld'><span><b>比例</b></span><div class='seg' id='s-ratio'></div></div>
+      <div class='fld'><span><b>数量</b></span><div class='seg' id='s-count'></div></div>
+      <button class='bt b1' id='gen' type='button' style='width:100%;margin-top:8px'>生成 <span id='gn'>2 张</span></button>
+      <div class='prg' id='prg'><div class='bar'><div class='fill' id='fill'></div></div><div class='tx'><span id='stage'>准备中…</span><b id='pct'>0%</b></div></div>
+      <div class='out' id='out'><div class='grid' id='grid'></div></div>
+      <p class='note' id='nt' style='display:none'>演示模式：这些结果不是用你上传的图生成的。真实生成需要部署后端接口（见随项目提供的 README），届时按所选数量返回各不相同的结果。</p>
+    </div>
+  </div>
+</section>
+
+<section class='w' id='price' style='padding-top:0'>
+  <h2>按张计费，不绑年费</h2>
+  <p class='ld' style='margin-top:8px'>生成一张消耗一张额度，有效期一年，用不完不清零。</p>
+  <div class='tiers'>
+    <div class='tier'><span class='nm'>体验包</span><div class='pr'>¥ 0<span>/ 首次 20 张</span></div><p>给一个款试水，够跑完一个详情页。</p><a class='bt b2' href='#work'>去工作台</a></div>
+    <div class='tier f'><span class='nm'>商家包 · 推荐</span><div class='pr'>¥ 99<span>/ 100 张 · 月付</span></div><p>一周上新十几款的中小店铺的常规用量。</p><a class='bt b1' href='#work'>开始使用</a></div>
+    <div class='tier'><span class='nm'>批量 · 私有部署</span><div class='pr'>面议<span>/ 500 张起</span></div><p>代运营与素材不外传的团队，部署到自己的服务器。</p><a class='bt b2' href='#work'>了解方案</a></div>
+  </div>
+  <p class='sm' style='margin-top:10px'>以上价格是原型里的占位数值，接入实际模型、算出单张成本后才能对外报价。</p>
+</section>
+
+</main>
+
+<footer>
+  <div class='w'>
+    <span class='bn'>衣模 YIMU</span>
+    <p>这是一个 AI 服装上身图工具的产品原型。这个线上版是单文件演示：三个功能区块压成一页，结果用示例图代替。完整多页版（首页 / 工作台 / 定价 + 可接真实模型的转发接口）在本地项目目录里，可按 README 部署到支持服务端函数的平台。</p>
+    <p style='margin-top:6px'>© 2026 衣模 YIMU · 产品原型</p>
+  </div>
+</footer>
+
+<div class='toast' id='toast'></div>
+
+<script>
+(function(){
+  var AFTER='https://aka.doubaocdn.com/s/s1ZzUyoegx';
+  var state={garments:[],model:{gender:'女',age:'25–30',body:'匀称',skin:'自然',hair:'长直发',pose:'正面站立'},scene:'米色影棚',ratio:'3:4',count:2,busy:false};
+
+  function $(id){return document.getElementById(id)}
+  function toast(msg){var t=$('toast');t.textContent=msg;t.className='toast on';clearTimeout(t._h);t._h=setTimeout(function(){t.className='toast'},2400)}
+
+  var cmp=$('cmp'),rng=$('rng');
+  if(cmp&&rng){var sync=function(){cmp.style.setProperty('--pos',rng.value+'%')};rng.addEventListener('input',sync);sync()}
+
+  var SCHEMA=[['gender','s-gender',['女','男']],['age','s-age',['18–24','25–30','31–40']],['body','s-body',['纤细','匀称','丰腴','高挑']],['skin','s-skin',['冷白','自然','小麦','深棕']],['hair','s-hair',['长直发','大波浪','齐肩短发','盘发','短发']],['pose','s-pose',['正面站立','侧身站立','走路抓拍','一手扶腰','坐姿']]];
+  var SCENES=['米色影棚','城市街拍','咖啡馆','户外自然光','纯白底'],RATIOS=['3:4','1:1','9:16'],COUNTS=[1,2,4];
+
+  function seg(host,items,cur,on){
+    var h=$(host);if(!h)return;h.innerHTML='';
+    items.forEach(function(v){
+      var b=document.createElement('button');b.type='button';b.textContent=v;b.setAttribute('aria-pressed',v===cur?'true':'false');
+      b.onclick=function(){on(v)};h.appendChild(b);
+    });
+  }
+  function paint(){
+    SCHEMA.forEach(function(f){seg(f[1],f[2],state.model[f[0]],function(v){state.model[f[0]]=v;paint()})});
+    seg('s-scene',SCENES,state.scene,function(v){state.scene=v;paint()});
+    seg('s-ratio',RATIOS,state.ratio,function(v){state.ratio=v;paint()});
+    seg('s-count',COUNTS.map(function(n){return n+' 张'}),state.count+' 张',function(v){state.count=parseInt(v,10);paint()});
+    var g=$('gn');if(g)g.textContent=state.count+' 张';
+    var c=$('cnt');if(c)c.textContent=state.garments.length+' / 5';
+  }
+
+  var zone=$('zone'),file=$('file'),th=$('th');
+  function addFiles(list){
+    var room=5-state.garments.length;
+    if(room<=0){toast('最多 5 张，先删掉一张');return}
+    Array.prototype.slice.call(list).filter(function(f){return /^image\//.test(f.type)}).slice(0,room).forEach(function(f,i){
+      if(f.size>8*1024*1024){toast(f.name+' 超过 8MB');return}
+      var r=new FileReader();
+      r.onload=function(){state.garments.push({name:f.name,src:r.result});draw()};
+      r.readAsDataURL(f);
+    });
+  }
+  function draw(){
+    if(!th)return;th.innerHTML='';
+    state.garments.forEach(function(g,i){
+      var fig=document.createElement('figure');
+      var im=document.createElement('img');im.src=g.src;im.alt=g.name;fig.appendChild(im);
+      if(i===0){var b=document.createElement('b');b.textContent='主图';fig.appendChild(b)}
+      var d=document.createElement('button');d.type='button';d.textContent='删除';
+      d.onclick=function(){state.garments.splice(i,1);draw();paint()};
+      fig.appendChild(d);th.appendChild(fig);
+    });
+    paint();
+  }
+  if(zone){
+    zone.addEventListener('dragover',function(e){e.preventDefault();zone.className='zone over'});
+    zone.addEventListener('dragleave',function(){zone.className='zone'});
+    zone.addEventListener('drop',function(e){e.preventDefault();zone.className='zone';if(e.dataTransfer&&e.dataTransfer.files)addFiles(e.dataTransfer.files)});
+  }
+  if(file)file.addEventListener('change',function(){addFiles(file.files);file.value=''});
+
+  function render(){
+    var g=$('grid');if(!g)return;g.innerHTML='';
+    var n=state.count;
+    for(var k=1;k<=n;k++){
+      var fig=document.createElement('figure');
+      var im=document.createElement('img');im.src=AFTER;im.alt='演示结果 '+k+' / '+n;
+      var bar=document.createElement('div');bar.className='bar';
+      var s=document.createElement('span');s.textContent='示例 '+k+' / '+n+' · '+state.ratio;
+      var a=document.createElement('a');a.href=AFTER;a.target='_blank';a.rel='noopener';a.textContent='查看大图';
+      bar.appendChild(s);bar.appendChild(a);fig.appendChild(im);fig.appendChild(bar);g.appendChild(fig);
+    }
+    $('out').className='out on';$('nt').style.display='block';
+  }
+
+  var gen=$('gen');
+  if(gen)gen.addEventListener('click',function(){
+    if(state.busy)return;
+    if(!state.garments.length){toast('先上传至少一张服装图');return}
+    state.busy=true;gen.disabled=true;gen.textContent='生成中…';
+    $('prg').className='prg on';$('out').className='out';$('nt').style.display='none';
+    var st=[[8,'读取服装版型与领型…'],[32,'匹配模特身形与站姿…'],[58,'重建面料褶皱与光影…'],[84,'按 '+state.ratio+' 裁切输出…'],[100,'完成 ']],i=0;
+    var tick=function(){
+      if(i>=st.length){
+        state.busy=false;gen.disabled=false;gen.textContent='生成 '+state.count+' 张';
+        render();
+        toast('已生成 '+state.count+' 张（示例图）');
+        return;
+      }
+      $('stage').textContent=st[i][1];$('pct').textContent=st[i][0]+'%';$('fill').style.width=st[i][0]+'%';
+      i++;setTimeout(tick,i===st.length?300:700);
+    };
+    tick();
+  });
+
+  paint();
+})();
+</script>
+</body>
+</html>

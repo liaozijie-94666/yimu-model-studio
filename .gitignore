@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+
+# 构建产物（由 tools/build-site.js / build-cf.js 重新生成）
+public/
+dist/
+dist-desktop/
+
+# 部署与工具缓存
+.netlify/
+.wrangler/
+_tools/
+
+# 本地环境变量与密钥（仅提交 .env.example 模板）
+.env
+.env.local
+
+# 日志与临时文件
+*.log
+*.tmp
+.DS_Store

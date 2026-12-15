@@ -1,0 +1,50 @@
+{
+  "name": "yimu-model-studio",
+  "version": "1.0.0",
+  "description": "AI 穿搭试穿桌面应用：上传服装图，选择模特与场景生成上身商品图",
+  "main": "desktop/main.js",
+  "author": "liaozijie",
+  "license": "MIT",
+  "scripts": {
+    "build:site": "node tools/build-cf.js",
+    "dev": "electron .",
+    "start": "npm run build:site && electron .",
+    "dist": "npm run build:site && electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^31.7.6",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.yimu.modelstudio",
+    "productName": "衣模YIMU",
+    "copyright": "© 2026 衣模 YIMU",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "public/**/*",
+      "desktop/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "衣模 YIMU",
+      "artifactName": "衣模YIMU-安装包-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "衣模YIMU-便携版-${version}.exe"
+    }
+  }
+}

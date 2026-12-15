@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="assets/js/legacy.js"></script>
+<title>穿搭社区 — 衣模 YIMU</title>
+<meta name="description" content="衣模 YIMU 论坛：分享自家衣服图片，点赞评论，按分类浏览与搜索感兴趣的穿搭内容。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2324211c'/%3E%3Cg fill='none' stroke='%23f5efe4' stroke-width='1.3' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='5' r='1.7'/%3E%3Cpath d='M12 6.7v2.6'/%3E%3Cpath d='M12 9.3 4.2 15.2a1.5 1.5 0 0 0 .9 2.7h13.8a1.5 1.5 0 0 0 .9-2.7Z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="landing.html" aria-label="衣模 YIMU 介绍页">
+      <svg class="brand__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="4.6" r="1.8" stroke="currentColor" stroke-width="1.2"></circle>
+        <path d="M12 6.4v2.8" stroke="currentColor" stroke-width="1.2"></path>
+        <path d="M12 9.2 3.7 15.5a1.6 1.6 0 0 0 .96 2.87h14.68a1.6 1.6 0 0 0 .96-2.87Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"></path>
+      </svg>
+      <span class="brand__name">衣模</span>
+      <span class="brand__en">YIMU</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="landing.html#case">案例</a>
+      <a href="studio.html">工作台</a>
+      <a href="forum.html" aria-current="page">社区</a>
+      <span id="authSlot" class="auth-slot"></span>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- 列表视图 -->
+    <section id="forumListView">
+      <div class="forum-head">
+        <div>
+          <h1>穿搭社区</h1>
+          <p class="lead" style="font-size: 13.5px; max-width: 52em;">晒出自家的衣服，看看别人怎么搭配；给喜欢的帖子点赞，在评论区交流。发布时可以选择帖子分类，方便大家按属性找到你。</p>
+        </div>
+        <button class="btn btn--primary" id="openEditor" type="button">
+          <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path></svg>
+          发布新帖
+        </button>
+      </div>
+
+      <div class="forum-toolbar">
+        <div class="forum-search">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.4"></circle><path d="m16.5 16.5 3.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>
+          <input class="text-input" id="searchInput" type="search" placeholder="搜索标题、正文或标签，比如 针织 / 连衣裙" autocomplete="off">
+        </div>
+        <div class="seg" id="sortSeg" role="group" aria-label="排序方式">
+          <button type="button" data-sort="latest" aria-pressed="true">最新</button>
+          <button type="button" data-sort="liked" aria-pressed="false">最受欢迎</button>
+        </div>
+      </div>
+
+      <div class="seg forum-chips" id="categoryChips" role="group" aria-label="分类筛选"></div>
+
+      <div class="forum-list" id="postList">
+        <div class="empty"><p>正在加载社区内容…</p></div>
+      </div>
+    </section>
+
+    <!-- 详情视图 -->
+    <section id="forumDetailView" hidden>
+      <button class="btn btn--ghost btn--sm" id="backToList" type="button">← 返回社区列表</button>
+      <div id="detailBody" style="margin-top: 14px;"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__grid">
+    <span class="site-footer__brand">衣模 YIMU</span>
+    <p>社区内容由登录用户发布；请上传自有或已获授权的服装图片，遵守平台规范。论坛图片随帖子公开展示，他人可查看与保存。</p>
+    <p class="small">隐私说明：上传的服装图与生成图仅用于试穿生成和你账号下的记录；邮箱仅用于登录与密码找回，不会对外公开。</p>
+    <p class="small">© 2026 衣模 YIMU · 产品原型</p>
+  </div>
+</footer>
+
+<!-- 发帖编辑器 -->
+<div class="modal-host" id="editorModal" hidden>
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__card modal__card--wide" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="modal__head">
+      <h2 id="editorTitle">发布新帖</h2>
+      <button class="modal__close" type="button" data-close aria-label="关闭">×</button>
+    </div>
+    <form id="editorForm" novalidate>
+      <div class="field">
+        <label class="field__label" for="postTitle"><b>标题</b><span class="small">1–80 字</span></label>
+        <input class="text-input" id="postTitle" type="text" maxlength="80" placeholder="这件针织裙上身效果怎么样" autocomplete="off">
+      </div>
+      <div class="field">
+        <span class="field__label"><b>帖子分类</b><span class="small">必选，决定帖子归属的属性</span></span>
+        <div class="seg" id="editorCategory" role="group" aria-label="帖子分类"></div>
+      </div>
+      <div class="field">
+        <label class="field__label" for="postTags"><b>标签</b><span class="small">可选，逗号或空格分隔，最多 5 个</span></label>
+        <input class="text-input" id="postTags" type="text" maxlength="60" placeholder="例如：针织, 连衣裙, 春秋" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="field__label" for="postBody"><b>正文</b></label>
+        <textarea class="text-input text-area" id="postBody" rows="5" maxlength="500" placeholder="讲讲这件衣服的面料、版型、穿搭场景，或想征求大家什么建议…"></textarea>
+      </div>
+      <div class="field">
+        <span class="field__label"><b>衣服图片</b><span class="small">最多 4 张</span></span>
+        <label class="dropzone dropzone--sm" for="postFile">
+          <svg class="dropzone__glyph" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3.5" y="4.5" width="17" height="15" rx="1" stroke="currentColor" stroke-width="1.3"></rect>
+            <path d="M3.5 16 9 10.5l4.2 4.2L16 11l4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path>
+          </svg>
+          <span class="dropzone__title">拖入或点击选择图片</span>
+          <span class="dropzone__note">JPG / PNG / WebP，单张不超过 8MB；上传前会自动压缩。</span>
+          <input class="dropzone__input" id="postFile" type="file" accept="image/*" multiple>
+        </label>
+        <div class="thumbs" id="postThumbs"></div>
+      </div>
+      <p class="small" id="editorError" style="color: var(--danger); min-height: 1.4em;"></p>
+      <div class="prompt__actions">
+        <button class="btn btn--ghost" type="button" data-close>取消</button>
+        <button class="btn btn--primary" type="submit" id="editorSubmit">发布帖子</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 登录 / 注册（发帖、点赞、评论前需要登录） -->
+<div class="modal-host" id="authModal" hidden>
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal__head">
+      <h2 id="authTitle">登录 / 注册</h2>
+      <button class="modal__close" type="button" data-close aria-label="关闭">×</button>
+    </div>
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tabs__btn is-active" data-mode="signin">登录</button>
+      <button type="button" class="auth-tabs__btn" data-mode="signup">注册</button>
+    </div>
+    <form class="auth-form" id="authForm" novalidate>
+      <div class="field">
+        <label class="field__label" for="authEmail"><b>邮箱</b></label>
+        <input class="text-input" id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="authPassword"><b>密码</b></label>
+        <input class="text-input" id="authPassword" type="password" autocomplete="current-password" placeholder="至少 6 位" required minlength="6">
+      </div>
+      <p class="small" id="authError" style="color: var(--danger); min-height: 1.4em;"></p>
+      <button class="btn btn--primary btn--wide" type="submit" id="authSubmit">登录</button>
+      <p class="small" style="margin-top: 10px;">登录后即可发帖、点赞和评论；浏览社区不需要登录。</p>
+    </form>
+  </div>
+</div>
+
+<div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+<script type="module" src="assets/js/db.js"></script>
+<script src="assets/js/forum.js"></script>
+</body>
+</html>
