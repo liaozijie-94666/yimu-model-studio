@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="assets/js/legacy.js"></script>
+<title>生成工作台 — 衣模 YIMU</title>
+<meta name="description" content="上传服装图，设定模特与场景，生成模特上身图。未接入生成接口时以演示模式运行。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2324211c'/%3E%3Cg fill='none' stroke='%23f5efe4' stroke-width='1.3' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='5' r='1.7'/%3E%3Cpath d='M12 6.7v2.6'/%3E%3Cpath d='M12 9.3 4.2 15.2a1.5 1.5 0 0 0 .9 2.7h13.8a1.5 1.5 0 0 0 .9-2.7Z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="landing.html" aria-label="衣模 YIMU 介绍页">
+      <svg class="brand__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="4.6" r="1.8" stroke="currentColor" stroke-width="1.2"></circle>
+        <path d="M12 6.4v2.8" stroke="currentColor" stroke-width="1.2"></path>
+        <path d="M12 9.2 3.7 15.5a1.6 1.6 0 0 0 .96 2.87h14.68a1.6 1.6 0 0 0 .96-2.87Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"></path>
+      </svg>
+      <span class="brand__name">衣模</span>
+      <span class="brand__en">YIMU</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="landing.html#case">案例</a>
+      <a href="studio.html" aria-current="page">工作台</a>
+      <a href="forum.html">社区</a>
+      <span id="authSlot" class="auth-slot"></span>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <div class="studio-head">
+      <div class="studio-head__row">
+        <h1>生成工作台</h1>
+        <div class="studio-head__meta">
+          <button class="tag tag--link" id="tourStart" type="button">新手引导</button>
+          <span class="tag tag--warn" id="modeBadge">演示模式</span>
+          <span class="tag" id="countBadge">服装图 0 / 5</span>
+        </div>
+      </div>
+      <p class="lead" style="font-size: 13.5px; max-width: 52em;">上传服装图，设定模特与场景，生成上身图。还没有接入生成接口时，工作台用示例图跑通流程，所有按钮和状态都是真实的。</p>
+    </div>
+
+    <div class="studio-grid">
+
+      <!-- 01 上传 -->
+      <section class="panel studio-grid__upload">
+        <div class="panel__head">
+          <span class="panel__title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" width="15" height="15"><path d="M12 16V4m0 0-4 4m4-4 4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>
+            01 服装图
+          </span>
+          <span class="small" id="uploadHint">最多 5 张</span>
+        </div>
+        <div class="panel__body">
+          <label class="dropzone" id="dropzone" for="fileInput">
+            <svg class="dropzone__glyph" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3.5" y="4.5" width="17" height="15" rx="1" stroke="currentColor" stroke-width="1.3"></rect>
+              <path d="M3.5 16 9 10.5l4.2 4.2L16 11l4.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path>
+            </svg>
+            <span class="dropzone__title">把服装图拖到这里，或点击选择</span>
+            <span class="dropzone__note">挂拍、平铺、详情页截图都可以。建议上传正面 + 背面，单张不超过 8MB，JPG / PNG / WebP。</span>
+            <input class="dropzone__input" id="fileInput" type="file" accept="image/*" multiple>
+          </label>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+      </section>
+
+      <!-- 02 配置 -->
+      <section class="panel studio-grid__config">
+        <div class="panel__head">
+          <span class="panel__title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" width="15" height="15"><path d="M4 7h9M15 7h5M4 17h5M11 17h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path><circle cx="13" cy="7" r="2" stroke="currentColor" stroke-width="1.4"></circle><circle cx="9" cy="17" r="2" stroke="currentColor" stroke-width="1.4"></circle></svg>
+            02 模特与场景
+          </span>
+          <button class="btn btn--sm btn--ghost" id="resetBtn" type="button">重置</button>
+        </div>
+        <div class="panel__body">
+          <div id="modelFields"></div>
+
+          <div class="field">
+            <span class="field__label"><b>场景</b><span class="small" style="margin-left:2px">决定背景与光线</span></span>
+            <div class="seg" id="sceneSeg"></div>
+          </div>
+
+          <div class="field">
+            <span class="field__label"><b>画面比例</b></span>
+            <div class="seg" id="ratioSeg"></div>
+          </div>
+
+          <div class="field">
+            <span class="field__label"><b>出图数量</b></span>
+            <div class="seg" id="countSeg"></div>
+          </div>
+
+          <details class="prompt" id="promptBox">
+            <summary>本次生成使用的提示词</summary>
+            <pre class="prompt__text" id="promptText"></pre>
+            <div class="prompt__actions">
+              <button class="btn btn--sm btn--ghost" id="copyPrompt" type="button">复制提示词</button>
+            </div>
+          </details>
+
+          <button class="btn btn--primary btn--wide" id="genBtn" type="button" style="margin-top: 16px;">
+            <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            生成 <span id="genLabel">2 张</span>
+          </button>
+          <p class="small" id="genCost" style="margin-top: 8px; text-align: center;">预计每张 45–55 秒</p>
+        </div>
+      </section>
+
+      <!-- 03 结果 -->
+      <section class="panel studio-grid__result">
+        <div class="panel__head">
+          <span class="panel__title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" width="15" height="15"><rect x="3.5" y="5" width="17" height="14" rx="1" stroke="currentColor" stroke-width="1.3"></rect><circle cx="8.5" cy="10" r="1.4" stroke="currentColor" stroke-width="1.3"></circle><path d="M3.5 16.5 9 12l4 3.5L16.5 12l4 4" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg>
+            03 结果
+          </span>
+          <span class="small" id="resultMeta">尚未生成</span>
+        </div>
+        <div class="panel__body result-pane" id="resultPane">
+          <div class="empty" id="emptyState">
+            <svg class="empty__glyph" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 20V8.5L8 5l3 3.5L14 5l3 3.5L20 5.5V20H4Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"></path>
+              <path d="M4 13.5h16" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"></path>
+            </svg>
+            <p>这里会显示生成结果。先在左边上传至少一张服装图，选好模特与场景，再点「生成」。</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 历史记录 -->
+    <section class="panel history-panel" id="historyPanel" style="margin-top: 16px;">
+      <div class="panel__head">
+        <span class="panel__title">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" width="15" height="15"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.3"></circle><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path></svg>
+          历史记录
+        </span>
+        <span class="small" id="historyMeta">本机存档</span>
+      </div>
+      <div class="panel__body">
+        <div class="history" id="historyList">
+          <div class="empty history__empty">
+            <p>还没有生成记录。生成后的图会自动存在这里，刷新页面也不会丢。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 开发者配置 -->
+    <details class="devpanel" id="devPanel">
+      <summary>
+        <span>接入真实的生成接口</span>
+        <span class="small" style="font-size: 11px;">只在浏览器本地保存，不会上传</span>
+      </summary>
+      <div class="devpanel__body">
+        <p class="small" style="max-width: 60em;">
+          工作台会把服装图与设定 POST 到「接口地址 + /tryon」。地址留空则使用演示模式。密钥不放在页面里 —— 由接口服务端持有，本仓库 <code>server/</code> 与 <code>api/</code> 里有可直接部署的转发模板。
+        </p>
+        <div class="field">
+          <label class="field__label" for="apiInput"><b>接口地址</b></label>
+          <input class="text-input" id="apiInput" type="url" placeholder="例如 http://localhost:8787  或  https://你的站点.netlify.app/api" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <span class="field__label"><b>当前状态</b></span>
+          <span class="tag" id="apiStatusTag">未配置</span>
+        </div>
+        <div class="prompt__actions" style="margin-top: 0;">
+          <button class="btn btn--sm btn--primary" id="apiSave" type="button">保存</button>
+          <button class="btn btn--sm btn--ghost" id="apiTest" type="button">测试连通</button>
+          <button class="btn btn--sm btn--ghost" id="apiClear" type="button">清除</button>
+        </div>
+        <div class="studio-note studio-note--plain">
+          请求体：{ garments: [{ name, dataUrl }], model: {…}, scene, ratio, count, prompt }。返回体：{ images: [{ url }], provider, demo }。
+          字段说明见 README「接口约定」一节。
+        </div>
+      </div>
+    </details>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__grid">
+    <span class="site-footer__brand">衣模 YIMU</span>
+    <p>工作台在未配置接口时以演示模式运行：上传、配置、进度与下载都是真实流程，只有最终图像用示例图代替。</p>
+    <p class="small">隐私说明：上传的服装图与生成图仅用于试穿生成和你账号下的记录；邮箱仅用于登录与密码找回，不会对外公开。</p>
+    <p class="small">© 2026 衣模 YIMU · 产品原型</p>
+  </div>
+</footer>
+
+<div class="modal-host" id="authModal" hidden>
+  <div class="modal__backdrop" data-close></div>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal__head">
+      <h2 id="authTitle">登录 / 注册</h2>
+      <button class="modal__close" type="button" data-close aria-label="关闭">×</button>
+    </div>
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tabs__btn is-active" data-mode="signin">登录</button>
+      <button type="button" class="auth-tabs__btn" data-mode="signup">注册</button>
+    </div>
+    <form class="auth-form" id="authForm" novalidate>
+      <div class="field">
+        <label class="field__label" for="authEmail"><b>邮箱</b></label>
+        <input class="text-input" id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="authPassword"><b>密码</b></label>
+        <input class="text-input" id="authPassword" type="password" autocomplete="current-password" placeholder="至少 6 位" required minlength="6">
+      </div>
+      <p class="small" id="authError" style="color: var(--danger); min-height: 1.4em;"></p>
+      <p class="auth-forgot"><a href="index.html">忘记密码？</a></p>
+      <button class="btn btn--primary btn--wide" type="submit" id="authSubmit">登录</button>
+      <p class="small" style="margin-top: 10px;">登录后，本机的生成记录会自动归档到你的账号下。游客生成不受影响。</p>
+    </form>
+  </div>
+</div>
+
+<div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+<!-- 新手引导：用首页「案例 01」那张挂拍图走一遍完整流程 -->
+<div class="tour" id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+  <div class="tour__veil" id="tourVeil"></div>
+  <div class="tour__spot" id="tourSpot" aria-hidden="true"></div>
+  <div class="tour__topbar">
+    <span class="tour__mode">教程模式 · 不消耗生成额度</span>
+    <button class="tour__skip" id="tourSkip" type="button">跳过教程</button>
+  </div>
+  <div class="tour__card" id="tourCard">
+    <div class="tour__bar">
+      <span class="tour__step" id="tourStep">步骤 1 / 5</span>
+      <button class="tour__close" id="tourClose" type="button" aria-label="关闭引导">×</button>
+    </div>
+    <h3 class="tour__title" id="tourTitle">先放一张服装图</h3>
+    <p class="tour__text" id="tourText"></p>
+    <div class="tour__extra" id="tourExtra" hidden>
+      <button class="btn btn--sm btn--primary" id="tourSample" type="button">用这张案例图开始</button>
+      <span class="tour__tip">就是首页「案例 01」那张米色针织裙挂拍图，载入后可直接生成。</span>
+    </div>
+    <div class="tour__foot">
+      <div class="tour__dots" id="tourDots" aria-hidden="true"></div>
+      <div class="tour__nav">
+        <button class="btn btn--sm btn--ghost" id="tourPrev" type="button">上一步</button>
+        <button class="btn btn--sm btn--primary" id="tourNext" type="button">下一步</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+<script type="module" src="assets/js/db.js"></script>
+<script src="assets/js/studio.js"></script>
+</body>
+</html>

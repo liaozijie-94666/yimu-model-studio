@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="assets/js/legacy.js"></script>
+<title>衣模 YIMU — 把挂拍图变成模特上身图</title>
+<meta name="description" content="面向服装商家的 AI 上身图工具：上传服装挂拍或平铺照片，选择模特与场景，生成可直接上架的商品图。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2324211c'/%3E%3Cg fill='none' stroke='%23f5efe4' stroke-width='1.3' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='5' r='1.7'/%3E%3Cpath d='M12 6.7v2.6'/%3E%3Cpath d='M12 9.3 4.2 15.2a1.5 1.5 0 0 0 .9 2.7h13.8a1.5 1.5 0 0 0 .9-2.7Z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="landing.html" aria-label="衣模 YIMU 介绍页">
+      <svg class="brand__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="4.6" r="1.8" stroke="currentColor" stroke-width="1.2"></circle>
+        <path d="M12 6.4v2.8" stroke="currentColor" stroke-width="1.2"></path>
+        <path d="M12 9.2 3.7 15.5a1.6 1.6 0 0 0 .96 2.87h14.68a1.6 1.6 0 0 0 .96-2.87Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"></path>
+      </svg>
+      <span class="brand__name">衣模</span>
+      <span class="brand__en">YIMU</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="#case">案例</a>
+      <a href="forum.html">社区</a>
+      <a href="index.html">登录</a>
+      <a class="btn btn--primary btn--sm" href="studio.html">进入工作台</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== 首屏 ===== -->
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="hero__kicker">面向服装商家的 AI 上身图工具</p>
+        <h1>把挂拍图，<br><em>变成上身图</em></h1>
+        <p class="lead">上传一张服装的挂拍或平铺照片，选好模特与场景，直接得到模特穿着这件衣服的成品图。不用约模特，不用租影棚，也不用等排期。</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="studio.html">
+            进入工作台
+            <svg class="btn__arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </a>
+          <a class="btn btn--ghost" href="#case">看对比案例</a>
+        </div>
+        <p class="hero__note">游客生成只保存在本机浏览器；登录后记录可归档到账号，换设备也能查看。</p>
+        <div class="hero__facts">
+          <div class="hero__fact"><b class="num">挂拍 / 平铺</b><span>两种原图都能用</span></div>
+          <div class="hero__fact"><b class="num">5 类场景</b><span>影棚到街拍</span></div>
+          <div class="hero__fact"><b class="num">3:4 · 1:1 · 9:16</b><span>上架规格一次导出</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="compare" id="compare" style="--pos: 50%">
+          <div class="compare__base">
+            <img src="assets/img/after.jpg" alt="模特穿着米色针织连衣裙的生成结果">
+          </div>
+          <div class="compare__reveal">
+            <img src="assets/img/before.jpg" alt="商家上传的挂拍图：两件针织连衣裙挂在衣架上">
+          </div>
+          <span class="compare__label compare__label--a">商家上传</span>
+          <span class="compare__label compare__label--b">生成结果</span>
+          <div class="compare__handle" aria-hidden="true">
+            <span class="compare__knob">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><path d="M5.5 4 2 8l3.5 4M10.5 4 14 8l-3.5 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </span>
+          </div>
+          <input class="compare__range" id="compareRange" type="range" min="0" max="100" value="50" step="1" aria-label="拖动对比挂拍原图与生成结果">
+        </div>
+        <p class="compare__hint">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" width="14" height="14"><path d="M8 12H4m0 0 2.5-2.5M4 12l2.5 2.5M16 12h4m0 0-2.5-2.5M20 12l-2.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          向左拖动看原图，向右拖动看生成结果
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 三步 ===== -->
+  <section class="section--tight" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-head__index">流程</span>
+        <h2>三步，从一张衣服照片到可上架的图</h2>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span class="step__num">01</span>
+          <h3>上传服装图</h3>
+          <p>挂拍图、平铺图、详情页里的模特图都能作为参考。最多 5 张，可以同时上传正面、背面和面料细节，让版型更准。</p>
+        </article>
+        <article class="step">
+          <span class="step__num">02</span>
+          <h3>选模特与场景</h3>
+          <p>性别、年龄段、身形、肤色、发型、姿态六项可调；场景从米色影棚到城市街拍共五类。设定好一次，可以反复用在同一批货上。</p>
+        </article>
+        <article class="step">
+          <span class="step__num">03</span>
+          <h3>生成并下载</h3>
+          <p>选比例与出图数量，批量任务共用同一套设定。生成后逐张预览、下载，直接放进主图和详情页。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 案例 ===== -->
+  <section class="section" id="case">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-head__index">案例 01</span>
+        <h2>同一件针织连衣裙：从挂拍到上身</h2>
+        <p class="lead">左边是商家原本的挂拍图，右边是生成结果。裙型、罗纹肌理和腰带位置都保持原样，换掉的只是呈现方式。</p>
+      </div>
+      <div class="case">
+        <div class="case__pair">
+          <figure class="case__frame">
+            <img src="assets/img/before.jpg" alt="原图：米色与浅粉色针织连衣裙挂在衣架上">
+            <figcaption class="case__cap"><b>原图 · 挂拍</b><span>1773 × 2364</span></figcaption>
+          </figure>
+          <figure class="case__frame">
+            <img src="assets/img/after.jpg" alt="生成结果：模特穿着米色针织连衣裙站立">
+            <figcaption class="case__cap"><b>生成 · 上身</b><span>3:4 · 米色影棚</span></figcaption>
+          </figure>
+        </div>
+        <dl class="case__notes">
+          <div class="case__note"><dt>版型</dt><dd>V 领交叉、收腰腰带、A 字裙摆按原图重建，没有改成别的裙型。</dd></div>
+          <div class="case__note"><dt>面料</dt><dd>罗纹弹力针织的竖条肌理保留，褶皱走向跟模特体态自然变化。</dd></div>
+          <div class="case__note"><dt>光影</dt><dd>米色背景与柔光方向同原图一致，模特肤色与服装保持同一色温。</dd></div>
+          <div class="case__note"><dt>用途</dt><dd>同一套设定再跑浅粉款，两个颜色可以放在同一个详情页做对照。</dd></div>
+        </dl>
+        <p class="case__cta">
+          <a class="btn btn--primary" href="studio.html?tour=1">用这张图走一遍完整流程 →</a>
+          <span class="small">载入同一张挂拍图，从上传到下载，五步走完，不需要自备素材。</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 能力 ===== -->
+  <section class="section--tight" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-head__index">工作台</span>
+        <h2>能调的东西，都摆在明面上</h2>
+        <p class="lead">没有"一键生成"背后猜不到的随机性——每一项设定都对应提示词里的一句话，改了哪一项，结果就会跟着变。</p>
+      </div>
+      <div class="caps">
+        <article class="cap">
+          <div class="cap__head">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.3"></circle><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path></svg>
+            <h3>模特</h3>
+          </div>
+          <div class="cap__terms"><span>性别</span><span>年龄段</span><span>身形</span><span>肤色</span><span>发型</span><span>姿态</span></div>
+          <p>六项独立设置。同一件衣服可以出两三个模特版本，用来测不同人群的主图点击率。</p>
+        </article>
+        <article class="cap">
+          <div class="cap__head">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1" stroke="currentColor" stroke-width="1.3"></rect><path d="M3.5 14.5 8 10l4 4 3-2.5 4.5 3.5" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg>
+            <h3>场景</h3>
+          </div>
+          <div class="cap__terms"><span>米色影棚</span><span>城市街拍</span><span>咖啡馆</span><span>户外自然光</span><span>纯白底</span></div>
+          <p>场景决定背景、光线方向和地面关系，但不会把服装本身的颜色一起换掉。</p>
+        </article>
+        <article class="cap">
+          <div class="cap__head">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1" stroke="currentColor" stroke-width="1.3"></rect><path d="M10 5v14M4 12h6" stroke="currentColor" stroke-width="1.3"></path></svg>
+            <h3>输出</h3>
+          </div>
+          <div class="cap__terms"><span>3:4</span><span>1:1</span><span>9:16</span><span>批量 1–20 张</span></div>
+          <p>比例按上架位选：详情页竖图、主图方图、短视频封面竖屏。一次任务可产出多张同设定的变体。</p>
+        </article>
+        <article class="cap">
+          <div class="cap__head">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path><path d="M4 7.5 12 12l8-4.5M12 12v9" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg>
+            <h3>细节保留</h3>
+          </div>
+          <div class="cap__terms"><span>印花</span><span>纽扣</span><span>走线</span><span>拉链</span></div>
+          <p>生成时把服装当作必须保真的对象，而不是重新设计一件相似的衣服。复杂图案仍建议逐张复核。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 适合谁 ===== -->
+  <section class="section" id="who">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-head__index">适用</span>
+        <h2>谁在用这类图</h2>
+      </div>
+      <div class="teaser">
+        <ul class="tier__list" style="gap: 10px; font-size: 13px;">
+          <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>上新快、来不及排模特档期的女装与男装店铺</span></li>
+          <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>同一款要出多场景图的代运营与分销团队</span></li>
+          <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>只拍了挂拍图、没有模特图的档口与白牌商家</span></li>
+          <li><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>需要给老款补一批新主图的店铺</span></li>
+        </ul>
+        <p class="small" style="margin-top: 14px; max-width: 34em;">当前版本只做成人服装。童装模特生成涉及未成年人形象，需要额外的合规确认，暂不开放。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FAQ ===== -->
+  <section class="section--tight" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="section-head__index">常见问题</span>
+        <h2>动手前你大概会问</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>生成的图和真人拍摄能一样吗？</summary>
+          <p>接近商品图可用水平，但不是实拍。褶皱、面料垂坠会按模型对服装的理解重建，复杂印花、强反光面料和特别宽松的版型建议人工复核后再上架。</p>
+        </details>
+        <details>
+          <summary>衣服的颜色和图案会变吗？</summary>
+          <p>生成时把服装设为保真对象，多数情况下颜色和主图案能保持一致。细小的文字、复杂刺绣、渐变印花仍可能出现偏差，建议逐张检查。</p>
+        </details>
+        <details>
+          <summary>需要自己提供模特图吗？</summary>
+          <p>不需要。模特由系统按你选的六项设定生成。如果你想固定用某位签约模特，也可以把她有授权的照片作为参考图上传。</p>
+        </details>
+        <details>
+          <summary>生成的图能直接商用吗？</summary>
+          <p>服装本身是你的商品，图像使用权归你。AI 生成的人物形象在多数电商和内容平台需要标注为虚拟模特，具体以投放平台的规则为准，上线前请一并阅读所用模型服务商的商用条款。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 收尾 CTA ===== -->
+  <section class="section--tight">
+    <div class="wrap">
+      <div class="cta-block">
+        <div>
+          <h2>先把下一批上新图跑出来</h2>
+          <p style="margin-top: 10px;">挑三件卖得最好的款，用同一套模特设定各生成一张，和你现在的实拍主图并排放，就知道哪一套更值得投。</p>
+        </div>
+        <div class="cta-block__actions">
+          <a class="btn btn--primary" href="studio.html">进入工作台</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__grid">
+    <span class="site-footer__brand">衣模 YIMU</span>
+    <p>衣模 YIMU 是一个 AI 穿搭试穿工具：上传服装图、选择模特与场景，由模型生成上身商品图；登录后记录归档到账号，另设社区分享穿搭。未配置生成接口时以演示模式运行，结果用示例图代替。</p>
+    <p class="small">隐私说明：上传的服装图与生成图仅用于试穿生成和你账号下的记录；邮箱仅用于登录与密码找回；社区帖子图片随帖子公开展示。</p>
+    <p class="small">© 2026 衣模 YIMU · 产品原型，上线前需按实际情况核定。</p>
+  </div>
+</footer>
+
+<div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+<script src="assets/js/site.js"></script>
+</body>
+</html>
