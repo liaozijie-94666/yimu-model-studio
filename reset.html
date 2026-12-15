@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="assets/js/legacy.js"></script>
+<title>设置新密码 — 衣模 YIMU</title>
+<meta name="description" content="通过邮件里的重置链接回到本站，为你的账号设置新密码。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2324211c'/%3E%3Cg fill='none' stroke='%23f5efe4' stroke-width='1.3' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='5' r='1.7'/%3E%3Cpath d='M12 6.7v2.6'/%3E%3Cpath d='M12 9.3 4.2 15.2a1.5 1.5 0 0 0 .9 2.7h13.8a1.5 1.5 0 0 0 .9-2.7Z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<main class="gate">
+  <div class="gate__card">
+    <a class="gate__brand" href="index.html" aria-label="衣模 YIMU 首页">
+      <svg class="brand__mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="4.6" r="1.8" stroke="currentColor" stroke-width="1.2"></circle>
+        <path d="M12 6.4v2.8" stroke="currentColor" stroke-width="1.2"></path>
+        <path d="M12 9.2 3.7 15.5a1.6 1.6 0 0 0 .96 2.87h14.68a1.6 1.6 0 0 0 .96-2.87Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"></path>
+      </svg>
+      <span class="brand__name">衣模</span>
+      <span class="brand__en">YIMU</span>
+    </a>
+
+    <div class="gate__head">
+      <h1>设置新密码</h1>
+      <p class="gate__lead">你是通过邮件里的重置链接回来的。为 <span id="resetEmail" class="reset__email">你的账号</span> 设一个新密码即可，原密码不会显示给任何人。</p>
+    </div>
+
+    <form class="auth-form" id="resetForm" novalidate>
+      <div class="field">
+        <label class="field__label" for="newPassword"><b>新密码</b></label>
+        <input class="text-input" id="newPassword" type="password" autocomplete="new-password" placeholder="至少 6 位" required minlength="6">
+      </div>
+      <div class="field">
+        <label class="field__label" for="newPassword2"><b>确认新密码</b></label>
+        <input class="text-input" id="newPassword2" type="password" autocomplete="new-password" placeholder="再输一遍" required minlength="6">
+      </div>
+      <p class="small" id="resetError" style="color: var(--danger); min-height: 1.4em;"></p>
+      <button class="btn btn--primary btn--wide" type="submit" id="resetSubmit">保存新密码</button>
+    </form>
+
+    <div class="gate__links">
+      <a class="gate__link" href="index.html">返回登录</a>
+    </div>
+  </div>
+</main>
+
+<div class="toast-host" id="toastHost" aria-live="polite" aria-atomic="true"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/site.js"></script>
+<script type="module" src="assets/js/db.js"></script>
+<script src="assets/js/reset.js"></script>
+</body>
+</html>

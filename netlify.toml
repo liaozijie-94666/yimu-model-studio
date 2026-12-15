@@ -1,0 +1,23 @@
+# 衣模 YIMU — Netlify 部署配置
+# 只发布 public/（由 tools/build-site.js 生成），server/ 与 lib/ 源码不外露；
+# 函数放在 api/，用 esbuild 打包，可以 require 外面的 ../lib/tryon-core.js
+
+[build]
+  command = "node tools/build-site.js"
+  publish = "public"
+  functions = "api"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/tryon"
+  to = "/.netlify/functions/tryon"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/health"
+  to = "/.netlify/functions/health"
+  status = 200
+  force = true
