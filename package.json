@@ -46,5 +46,8 @@
     "portable": {
       "artifactName": "衣模YIMU-便携版-${version}.exe"
     }
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
   }
 }

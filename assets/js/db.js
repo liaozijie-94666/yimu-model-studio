@@ -418,6 +418,7 @@ async function updatePassword(password) {
 const API = {
   configured: configured,
   cloudReady: function () { return Boolean(client); },
+  whenReady: function () { return cloudPromise || loadCloud(); },
   currentUser: function () { return currentUser; },
   onAuth: subscribeAuth,
   signIn: signIn,
@@ -451,7 +452,7 @@ let cloudPromise = null;
 function loadCloud() {
   if (!configured) return Promise.resolve();
   if (cloudPromise) return cloudPromise;
-  cloudPromise = import("https://esm.sh/@supabase/supabase-js@2")
+  cloudPromise = import("/assets/vendor/supabase.mjs")
     .then(function (mod) {
       client = mod.createClient(
         String(CFG.supabaseUrl).replace(/\/+$/, ""),

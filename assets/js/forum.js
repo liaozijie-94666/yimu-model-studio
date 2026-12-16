@@ -16,6 +16,7 @@
     liked: {},
     detail: null,
     comments: [],
+    ready: false,
     net: { status: "idle", query: "", images: [], message: "" }
   };
   var draftImages = [];
@@ -202,7 +203,13 @@
 
   /* ---------- 列表 ---------- */
   function loadList() {
-    if (!DB || !DB.configured || !cloudReady()) {
+    if (!DB || !DB.configured) {
+      state.posts = [];
+      renderList();
+      return;
+    }
+    /* 云端客户端尚未就绪：先显示加载占位，不把「加载中」误报成「暂不可用」 */
+    if (!state.ready || !cloudReady()) {
       state.posts = [];
       renderList();
       return;
@@ -347,7 +354,11 @@
       var empty = document.createElement("div");
       empty.className = "empty";
       var msg;
-      if (!DB || !DB.configured || !cloudReady()) {
+      if (!DB || !DB.configured) {
+        msg = "云端服务暂不可用，暂时无法加载社区内容。";
+      } else if (!state.ready) {
+        msg = "正在加载社区内容…";
+      } else if (!cloudReady()) {
         msg = "云端服务暂不可用，暂时无法加载社区内容。";
       } else if (state.q.trim() || state.category !== "全部") {
         msg = "没有找到相关内容，换个关键词或分类试试。";
@@ -850,7 +861,15 @@
         loadList();
       });
     }
-    loadList();
+    /* 先等云端客户端就绪，再首次拉列表，避免首屏竞态误报「云端暂不可用」 */
+    if (DB && DB.whenReady) {
+      DB.whenReady()
+        .then(function () { state.ready = true; loadList(); })
+        .catch(function () { state.ready = true; loadList(); });
+    } else {
+      state.ready = true;
+      loadList();
+    }
   }
 
   if (window.YIMU_DB) {

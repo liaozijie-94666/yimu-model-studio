@@ -25,6 +25,7 @@ assets/js/studio.js        工作台逻辑：上传压缩、配置、提示词�
 assets/js/auth.js          门禁页登录 / 注册 / 忘记密码接线（成功后跳转工作台）
 assets/js/reset.js         重置链接落地页：校验恢复会话并更新新密码
 assets/js/legacy.js        旧浏览器 / IE 兼容模式兜底提示（ES5 写法）
+assets/vendor/supabase.mjs Supabase 客户端本地打包产物（esbuild 单文件 ESM），浏览器不再依赖 esm.sh / jsdelivr 等运行时 CDN
 assets/img/before.jpg      你给的挂拍图（1200×1600，已压缩）
 assets/img/after.jpg       你给的成图，同时用作演示模式的结果
 
@@ -80,6 +81,8 @@ node server/local-server.js
 ```
 打开 `http://localhost:8787/studio.html` → 展开「接入真实的生成接口」→ 接口地址填 `http://localhost:8787/api` → 保存 → 测试连通 → 生成。
 默认供应商是 `mock`：链路是真的（上传 → POST → 服务端校验 → 返回 → 下载），只是返回示例图。这一层跑通，再换真供应商就只剩一个函数要改。
+
+Supabase 客户端已本地打包到 `assets/vendor/supabase.mjs`（浏览器直连本地文件，不再走 esm.sh 等运行时 CDN）。升级 `@supabase/supabase-js` 后，先 `npm install`，再执行 `node tools/build-vendor.cjs` 重新生成该产物即可。
 
 **3. 部署到 Netlify**
 ```bash
