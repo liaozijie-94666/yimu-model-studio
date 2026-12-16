@@ -451,7 +451,7 @@ let cloudPromise = null;
 function loadCloud() {
   if (!configured) return Promise.resolve();
   if (cloudPromise) return cloudPromise;
-  cloudPromise = import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")
+  cloudPromise = import("https://esm.sh/@supabase/supabase-js@2")
     .then(function (mod) {
       client = mod.createClient(
         String(CFG.supabaseUrl).replace(/\/+$/, ""),

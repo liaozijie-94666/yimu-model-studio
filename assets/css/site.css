@@ -2395,6 +2395,18 @@ strong {
   display: none;
 }
 
+.image-flow__img-wrap.is-broken {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-flow__img-wrap.is-broken::after {
+  content: "图片暂不可用";
+  color: var(--text-muted, #8a93a6);
+  font-size: 12px;
+}
+
 .image-flow__meta {
   padding: 10px 12px;
   display: grid;

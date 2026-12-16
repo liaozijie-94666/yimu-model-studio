@@ -459,7 +459,12 @@
       img.src = it.thumbnail || it.image;
       img.alt = it.title || "穿搭图片";
       img.loading = "lazy";
-      img.onerror = function () { wrap.classList.add("is-broken"); };
+      img.referrerPolicy = "no-referrer";
+      img.onerror = function () {
+        // 缩略图挂掉时先尝试原图地址，仍失败再标记为占位
+        if (it.image && img.src !== it.image) { img.src = it.image; return; }
+        wrap.classList.add("is-broken");
+      };
       wrap.appendChild(img);
 
       var meta = document.createElement("div");
