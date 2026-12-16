@@ -33,7 +33,7 @@ supabase/schema.sql        Supabase 建表、RLS 策略与 Storage 桶脚本
 
 server/local-server.js     本地服务：静态站点 + /api/tryon + /api/health + /api/image-search（零依赖）
 lib/tryon-core.js          入参校验 + 提示词 + 供应商适配（前后端同一套提示词规则）
-lib/image-search-core.js   网上穿搭图搜代理：供应商适配 + 字段归一化（bocha / brave / serper）
+lib/image-search-core.js   网上穿搭图搜代理：供应商适配 + 字段归一化（so360 / bocha / brave / serper）
 api/tryon.js               Netlify Function：POST /api/tryon
 api/health.js              Netlify Function：GET /api/health
 api/image-search.js        Netlify Function：POST/GET /api/image-search
@@ -137,11 +137,11 @@ npx netlify-cli deploy --build --prod
 {
   "images": [{ "title": "…", "thumbnail": "https://…", "image": "https://…", "url": "https://来源页", "source": "域名" }],
   "query": "洛丽塔",
-  "provider": "bocha"
+  "provider": "so360"
 }
 ```
 
-未配置 `IMAGE_SEARCH_API_KEY` 时代理返回 503 + `{ "error": { "message" } }`，前端降级为提示，不报错。
+主源 360 图片免 Key；若主源为空或失败且已配置 `IMAGE_SEARCH_API_KEY`，自动回退博查网页图。所有源都不可用时返回 503 + `{ "error": { "message" } }`，前端降级为提示，不报错。
 
 ---
 
@@ -182,15 +182,16 @@ CUSTOM_API_KEY=可选
 环境变量（服务端，CF Pages / Netlify / 本地 `.env` 同一套）：
 
 ```
-IMAGE_SEARCH_PROVIDER=bocha      # 默认博查；可选 brave / serper
-IMAGE_SEARCH_API_KEY=            # 图搜 Key，只存服务端环境变量，不下发前端
+IMAGE_SEARCH_PROVIDER=so360       # 默认 360 图片（免 Key）；可选 bocha / brave / serper
+IMAGE_SEARCH_API_KEY=            # bocha/brave/serper 的 Key，只存服务端环境变量，不下发前端
 IMAGE_SEARCH_BASE=               # 可选，覆盖默认接口地址
 IMAGE_SEARCH_COUNT=12            # 卡片上限，最大 16
 ```
 
-- **注册**：博查开放平台 open.bocha.cn 注册后创建 API Key，领取试用额度；换 Brave / Serper 时改 `IMAGE_SEARCH_PROVIDER` 并填对应 Key 即可。
+- **主源**：360 图片结果页内嵌数据，免注册免 Key，穿搭图池最贴近场景；主源失败且配了 Key 时自动回退博查网页图。
+- **其他**：博查开放平台 open.bocha.cn 可注册创建 API Key；换 Brave / Serper 时改 `IMAGE_SEARCH_PROVIDER` 并填对应 Key 即可。
 - **版权**：卡片只展示缩略图并回链来源页，不落库原图；图片版权归原作者与来源页面所有。
-- **降级**：未配 Key 或接口失败时，前端显示提示并提供「重试」，不影响站内浏览。
+- **降级**：主源不可用或未配兜底 Key 时，前端显示提示并提供「重试」，不影响站内浏览。
 
 ---
 
