@@ -8,6 +8,7 @@ var http = require("node:http");
 var fs = require("node:fs");
 var path = require("node:path");
 var core = require("../lib/tryon-core.js");
+var imgSearch = require("../lib/image-search-core.js");
 
 var ROOT = path.resolve(__dirname, "..");
 var PORT = Number(process.env.PORT || 8787);
@@ -167,6 +168,38 @@ var server = http.createServer(function (req, res) {
         var status = err && err.status ? err.status : 500;
         sendJson(res, status, { error: { message: (err && err.message) || "生成失败", status: status } });
       });
+    return;
+  }
+
+  if (pathname === "/api/image-search") {
+    if (req.method !== "GET" && req.method !== "POST") {
+      sendJson(res, 405, { error: { message: "只接受 GET 或 POST" } });
+      return;
+    }
+    var query = "";
+    var cfg = imgSearch.getConfig(process.env);
+    var runSearch = function (q) {
+      imgSearch.searchImages(q, cfg)
+        .then(function (result) { sendJson(res, 200, result); })
+        .catch(function (err) {
+          var status = err && err.status ? err.status : 500;
+          sendJson(res, status, { error: { message: (err && err.message) || "图搜失败", status: status } });
+        });
+    };
+    if (req.method === "GET") {
+      runSearch(url.searchParams.get("query") || "");
+    } else {
+      readBody(req)
+        .then(function (text) {
+          var payload;
+          try { payload = JSON.parse(text || "{}"); } catch (e) { throw imgSearch.HttpError(400, "请求体不是合法 JSON"); }
+          runSearch(payload.query || "");
+        })
+        .catch(function (err) {
+          var status = err && err.status ? err.status : 500;
+          sendJson(res, status, { error: { message: (err && err.message) || "图搜失败", status: status } });
+        });
+    }
     return;
   }
 

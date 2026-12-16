@@ -21,3 +21,9 @@
   to = "/.netlify/functions/health"
   status = 200
   force = true
+
+[[redirects]]
+  from = "/api/image-search"
+  to = "/.netlify/functions/image-search"
+  status = 200
+  force = true

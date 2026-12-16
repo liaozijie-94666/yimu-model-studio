@@ -6,6 +6,7 @@
    环境变量在 Cloudflare Pages 项目设置里配（YIMU_PROVIDER / ARK_* / CUSTOM_*）。 */
 
 import core from "../lib/tryon-core.js";
+import imgSearch from "../lib/image-search-core.js";
 
 const ARK_BASE_DEFAULT = "https://ark.cn-beijing.volces.com/api/v3";
 
@@ -44,7 +45,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/api/tryon" || url.pathname === "/api/health") {
+    if (url.pathname === "/api/tryon" || url.pathname === "/api/health" || url.pathname === "/api/image-search") {
       if (request.method === "OPTIONS") {
         return new Response(null, { status: 204, headers: headers(env) });
       }
@@ -78,6 +79,34 @@ export default {
         const status = err instanceof Response ? err.status : (err && err.status) || 500;
         return reply(env, status, {
           error: { message: (err && err.message) || "生成失败", status }
+        });
+      }
+    }
+
+    if (url.pathname === "/api/image-search") {
+      if (request.method !== "GET" && request.method !== "POST") {
+        return reply(env, 405, { error: { message: "只接受 GET 或 POST" } });
+      }
+      let query = "";
+      if (request.method === "GET") {
+        query = url.searchParams.get("query") || "";
+      } else {
+        let payload;
+        try {
+          payload = JSON.parse((await request.text()) || "{}");
+          query = payload.query || "";
+        } catch (e) {
+          return reply(env, 400, { error: { message: "请求体不是合法 JSON" } });
+        }
+      }
+      const cfg = imgSearch.getConfig(env);
+      try {
+        const result = await imgSearch.searchImages(query, cfg);
+        return reply(env, 200, result);
+      } catch (err) {
+        const status = err instanceof Response ? err.status : (err && err.status) || 500;
+        return reply(env, status, {
+          error: { message: (err && err.message) || "图搜失败", status }
         });
       }
     }

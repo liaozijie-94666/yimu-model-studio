@@ -30,10 +30,12 @@ assets/img/after.jpg       你给的成图，同时用作演示模式的结果
 
 supabase/schema.sql        Supabase 建表、RLS 策略与 Storage 桶脚本
 
-server/local-server.js     本地服务：静态站点 + /api/tryon + /api/health（零依赖）
+server/local-server.js     本地服务：静态站点 + /api/tryon + /api/health + /api/image-search（零依赖）
 lib/tryon-core.js          入参校验 + 提示词 + 供应商适配（前后端同一套提示词规则）
+lib/image-search-core.js   网上穿搭图搜代理：供应商适配 + 字段归一化（bocha / brave / serper）
 api/tryon.js               Netlify Function：POST /api/tryon
 api/health.js              Netlify Function：GET /api/health
+api/image-search.js        Netlify Function：POST/GET /api/image-search
 ```
 
 ---
@@ -124,6 +126,20 @@ npx netlify-cli deploy --build --prod
 
 上限：服装图 ≤ 5 张、单张 base64 ≤ 14MB、`count` ≤ 8、比例只能是 `3:4 / 1:1 / 9:16`、场景五选一。前端上传时会先用 canvas 压到长边 1600px 再转 base64，所以实际请求通常在 1–2MB。
 
+**POST/GET** `{apiBase}/image-search` —— 论坛站内无匹配时的手动兜底图搜（纯图片流，不接大模型总结）。
+
+请求：`{ "query": "洛丽塔" }`（GET 走 `?query=`）。返回：
+
+```json
+{
+  "images": [{ "title": "…", "thumbnail": "https://…", "image": "https://…", "url": "https://来源页", "source": "域名" }],
+  "query": "洛丽塔",
+  "provider": "bocha"
+}
+```
+
+未配置 `IMAGE_SEARCH_API_KEY` 时代理返回 503 + `{ "error": { "message" } }`，前端降级为提示，不报错。
+
 ---
 
 ## 接真实生成：三条路
@@ -151,6 +167,25 @@ CUSTOM_API_KEY=可选
 
 > **关键提醒：多数图像接口要的是可公网访问的 URL，不是 base64。**
 > 生产环境建议：前端先把图传到对象存储（Supabase Storage / OSS / S3）拿 URL，再把 URL 传给 `/tryon`。工作台现在传 base64 只是为了让你不接存储也能把链路跑通 —— 换 URL 只需要改 `studio.js` 里 `runReal()` 的 `payload` 构造。
+
+---
+
+## 网上穿搭图片流（论坛兜底）
+
+论坛搜索只匹配站内帖子；站内 0 结果且有关键词时，空态出现「看看网上相关穿搭」按钮，**手动点击才调用** `/api/image-search`，返回公开网络的穿搭图片卡片（缩略图 + 标题 + 来源回链），不自动触发、不调大模型做总结。
+
+环境变量（服务端，CF Pages / Netlify / 本地 `.env` 同一套）：
+
+```
+IMAGE_SEARCH_PROVIDER=bocha      # 默认博查；可选 brave / serper
+IMAGE_SEARCH_API_KEY=            # 图搜 Key，只存服务端环境变量，不下发前端
+IMAGE_SEARCH_BASE=               # 可选，覆盖默认接口地址
+IMAGE_SEARCH_COUNT=12            # 卡片上限，最大 16
+```
+
+- **注册**：博查开放平台 open.bocha.cn 注册后创建 API Key，领取试用额度；换 Brave / Serper 时改 `IMAGE_SEARCH_PROVIDER` 并填对应 Key 即可。
+- **版权**：卡片只展示缩略图并回链来源页，不落库原图；图片版权归原作者与来源页面所有。
+- **降级**：未配 Key 或接口失败时，前端显示提示并提供「重试」，不影响站内浏览。
 
 ---
 

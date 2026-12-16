@@ -15,7 +15,8 @@
     posts: [],
     liked: {},
     detail: null,
-    comments: []
+    comments: [],
+    net: { status: "idle", query: "", images: [], message: "" }
   };
   var draftImages = [];
   var selectedCategory = CATEGORIES[0];
@@ -34,6 +35,7 @@
     sortSeg: $("sortSeg"),
     chips: $("categoryChips"),
     postList: $("postList"),
+    flow: $("imageFlow"),
     detailBody: $("detailBody"),
     backToList: $("backToList"),
     openEditor: $("openEditor"),
@@ -66,6 +68,14 @@
     if (/rate limit/i.test(msg)) return "操作太频繁，稍等一会儿再试";
     if (/Failed to fetch|NetworkError|Load failed|TypeError|fetch/i.test(msg)) return "服务暂时连不上（网络受限或项目已暂停），请稍后再试";
     return msg || "操作失败，请重试";
+  }
+
+  function apiBase() { return (CFG.apiBase || "/api").replace(/\/+$/, ""); }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
   }
 
   function relTime(iso) {
@@ -345,10 +355,134 @@
         msg = "还没有帖子，来发布第一条穿搭分享吧。";
       }
       empty.innerHTML = "<p>" + msg + "</p>";
+
+      /* 站内无匹配且有关键词时，提供手动触发的网上穿搭图片流（不自动调用） */
+      if (state.q.trim() && cloudReady()) {
+        var netBtn = document.createElement("button");
+        netBtn.type = "button";
+        netBtn.className = "btn btn--ghost btn--sm net-trigger";
+        netBtn.textContent = state.net.status === "loading" ? "正在联网找相关穿搭…" : "看看网上相关穿搭";
+        netBtn.disabled = state.net.status === "loading";
+        netBtn.addEventListener("click", askImages);
+        empty.appendChild(netBtn);
+      }
       el.postList.appendChild(empty);
       return;
     }
+    if (el.flow) el.flow.hidden = true;
     state.posts.forEach(function (p) { el.postList.appendChild(buildCard(p)); });
+  }
+
+  /* ---------- 网上穿搭图片流（站内无匹配时的手动兜底） ---------- */
+  function resetNet() {
+    state.net = { status: "idle", query: "", images: [], message: "" };
+    renderFlow();
+  }
+
+  function askImages() {
+    var q = state.q.trim();
+    if (q.length < 2) { toast("输入至少 2 个字再搜", true); return; }
+    state.net = { status: "loading", query: q, images: [], message: "" };
+    renderFlow();
+    renderList();
+
+    fetch(apiBase() + "/image-search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: q })
+    })
+      .then(function (res) {
+        return res.json().then(function (data) { return { ok: res.ok, status: res.status, data: data }; });
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error((r.data && r.data.error && r.data.error.message) || ("HTTP " + r.status));
+        state.net = { status: "done", query: q, images: r.data.images || [], message: "" };
+      })
+      .catch(function (err) {
+        state.net = { status: "error", query: q, images: [], message: friendly(err) };
+      })
+      .then(function () { renderFlow(); renderList(); });
+  }
+
+  function renderFlow() {
+    var box = el.flow;
+    if (!box) return;
+    var net = state.net;
+    if (net.status === "idle") { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    box.innerHTML = "";
+
+    var head = document.createElement("div");
+    head.className = "image-flow__head";
+
+    if (net.status === "loading") {
+      head.innerHTML = "<h3>网上相关穿搭</h3><p class=\"small\">正在联网查找「" + escapeHtml(net.query) + "」…</p>";
+      box.appendChild(head);
+      return;
+    }
+
+    if (net.status === "error") {
+      head.innerHTML = "<h3>网上相关穿搭</h3><p class=\"small\">" + escapeHtml(net.message) + "</p>";
+      var retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "btn btn--ghost btn--sm";
+      retry.textContent = "重试";
+      retry.addEventListener("click", askImages);
+      head.appendChild(retry);
+      box.appendChild(head);
+      return;
+    }
+
+    if (!net.images.length) {
+      head.innerHTML = "<h3>网上相关穿搭</h3><p class=\"small\">没搜到与「" + escapeHtml(net.query) + "」相关的图片，换个关键词试试。</p>";
+      box.appendChild(head);
+      return;
+    }
+
+    var title = document.createElement("h3");
+    title.textContent = "网上相关穿搭 · " + net.query;
+    head.appendChild(title);
+    box.appendChild(head);
+
+    var grid = document.createElement("div");
+    grid.className = "image-flow__grid";
+    net.images.forEach(function (it) {
+      var a = document.createElement("a");
+      a.className = "image-flow__card";
+      a.href = it.url || it.thumbnail || it.image || "#";
+      a.target = "_blank";
+      a.rel = "noopener";
+
+      var wrap = document.createElement("div");
+      wrap.className = "image-flow__img-wrap";
+      var img = document.createElement("img");
+      img.src = it.thumbnail || it.image;
+      img.alt = it.title || "穿搭图片";
+      img.loading = "lazy";
+      img.onerror = function () { wrap.classList.add("is-broken"); };
+      wrap.appendChild(img);
+
+      var meta = document.createElement("div");
+      meta.className = "image-flow__meta";
+      var t = document.createElement("span");
+      t.className = "image-flow__title";
+      t.textContent = it.title || "穿搭图片";
+      var s = document.createElement("span");
+      s.className = "image-flow__source";
+      s.textContent = it.source || "";
+      meta.appendChild(t);
+      meta.appendChild(s);
+
+      a.appendChild(wrap);
+      a.appendChild(meta);
+      grid.appendChild(a);
+    });
+    box.appendChild(grid);
+
+    var note = document.createElement("p");
+    note.className = "image-flow__note small";
+    note.textContent = "图片来自公开网络，仅供穿搭参考，版权归原作者与来源页面所有；点击卡片可查看来源。";
+    box.appendChild(note);
   }
 
   /* ---------- 详情 ---------- */
@@ -667,6 +801,7 @@
 
     if (el.search) el.search.addEventListener("input", function () {
       state.q = el.search.value;
+      resetNet();
       loadList();
     });
     if (el.sortSeg) el.sortSeg.addEventListener("click", function (e) {
