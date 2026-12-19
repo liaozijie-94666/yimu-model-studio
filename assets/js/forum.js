@@ -688,6 +688,9 @@
         p.likes_count = Math.max(0, (p.likes_count || 0) + (liked ? -1 : 1));
         if (likeBtn) likeBtn.classList.toggle("is-liked", !liked);
         if (countEl) countEl.textContent = String(p.likes_count || 0);
+        if (DB && DB.localFavoriteToggle) {
+          DB.localFavoriteToggle(p.id, { title: p.title || "" });
+        }
       })
       .catch(function (err) { toast(friendly(err), true); });
   }
@@ -723,10 +726,39 @@
       del.addEventListener("click", function () {
         draftImages.splice(i, 1);
         renderThumbs();
+        persistDraft();
       });
       t.appendChild(img);
       t.appendChild(del);
       el.postThumbs.appendChild(t);
+    });
+  }
+
+  function gatherDraft() {
+    return {
+      title: el.postTitle.value || "",
+      body: el.postBody.value || "",
+      tags: parseTags(el.postTags.value),
+      category: selectedCategory,
+      images: draftImages
+    };
+  }
+
+  function persistDraft() {
+    if (DB && DB.localDraftSave) DB.localDraftSave(gatherDraft());
+  }
+
+  function restoreDraft() {
+    if (!DB || !DB.localDraftLoad) return;
+    DB.localDraftLoad().then(function (d) {
+      if (!d) return;
+      el.postTitle.value = d.title || "";
+      el.postBody.value = d.body || "";
+      el.postTags.value = (d.tags || []).join("，");
+      selectedCategory = d.category || CATEGORIES[0];
+      draftImages = d.images || [];
+      renderEditorCategories();
+      renderThumbs();
     });
   }
 
@@ -736,9 +768,13 @@
     renderThumbs();
     if (el.editorError) el.editorError.textContent = "";
     el.editorModal.hidden = false;
+    restoreDraft();
   }
 
-  function closeEditor() { el.editorModal.hidden = true; }
+  function closeEditor() {
+    persistDraft();
+    el.editorModal.hidden = true;
+  }
 
   function onPickFiles(list) {
     var files = Array.prototype.slice.call(list || []);
@@ -748,6 +784,7 @@
         .then(function (img) {
           draftImages.push(img);
           renderThumbs();
+          persistDraft();
         })
         .catch(function (err) { toast(err.message || err, true); });
     });
@@ -769,7 +806,8 @@
         toast("帖子已发布");
         draftImages = [];
         el.editorForm.reset();
-        closeEditor();
+        if (DB && DB.localDraftClear) DB.localDraftClear();
+        el.editorModal.hidden = true;
         showListView();
         loadList();
       })
@@ -828,6 +866,7 @@
 
     if (el.search) el.search.addEventListener("input", function () {
       state.q = el.search.value;
+      if (DB && DB.localSettingsSet) DB.localSettingsSet("lastSearch", state.q);
       resetNet();
       loadList();
     });
@@ -842,6 +881,9 @@
     });
 
     if (el.editorForm) el.editorForm.addEventListener("submit", submitPost);
+    [el.postTitle, el.postBody, el.postTags].forEach(function (inp) {
+      if (inp) inp.addEventListener("input", persistDraft);
+    });
     if (el.postFile) el.postFile.addEventListener("change", function () { onPickFiles(el.postFile.files); });
 
     if (el.authModal) {
@@ -863,6 +905,11 @@
   function init() {
     DB = window.YIMU_DB || null;
     bind();
+    if (DB && DB.localSettingsGet) {
+      DB.localSettingsGet("lastSearch", "").then(function (kw) {
+        if (kw) { state.q = kw; if (el.search) el.search.value = kw; }
+      });
+    }
     renderChips();
     renderAuth();
     if (DB && DB.onAuth) {

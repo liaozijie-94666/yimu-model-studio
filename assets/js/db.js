@@ -8,7 +8,11 @@
 
 const CFG = window.YIMU_CONFIG || {};
 const DB_NAME = "yimu-store";
-const STORE = "records";
+/* 本机 IndexedDB 四张表：生成记录 / 发帖草稿 / 本地收藏 / 界面偏好与最近关键词 */
+const STORE_RECORDS = "records";
+const STORE_DRAFTS = "drafts";
+const STORE_FAVORITES = "favorites";
+const STORE_SETTINGS = "settings";
 const BUCKET = "generations";
 const FORUM_BUCKET = "forum";
 
@@ -21,10 +25,20 @@ const authListeners = [];
 /* ---------- 本机 IndexedDB ---------- */
 function idb() {
   return new Promise(function (resolve, reject) {
-    const req = indexedDB.open(DB_NAME, 1);
+    const req = indexedDB.open(DB_NAME, 2);
     req.onupgradeneeded = function () {
-      if (!req.result.objectStoreNames.contains(STORE)) {
-        req.result.createObjectStore(STORE, { keyPath: "id" });
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_RECORDS)) {
+        db.createObjectStore(STORE_RECORDS, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(STORE_DRAFTS)) {
+        db.createObjectStore(STORE_DRAFTS, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(STORE_FAVORITES)) {
+        db.createObjectStore(STORE_FAVORITES, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(STORE_SETTINGS)) {
+        db.createObjectStore(STORE_SETTINGS, { keyPath: "key" });
       }
     };
     req.onsuccess = function () { resolve(req.result); };
@@ -32,34 +46,82 @@ function idb() {
   });
 }
 
-async function idbPut(rec) {
-  const db = await idb();
-  return new Promise(function (resolve, reject) {
-    const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).put(rec);
-    tx.oncomplete = function () { resolve(); };
-    tx.onerror = function () { reject(tx.error); };
+function idbStore(store, mode, fn) {
+  return idb().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      const tx = db.transaction(store, mode);
+      const req = fn(tx.objectStore(store));
+      tx.oncomplete = function () { resolve(req && req.result !== undefined ? req.result : undefined); };
+      tx.onerror = function () { reject(tx.error); };
+    });
   });
+}
+
+async function idbPut(rec) {
+  await idbStore(STORE_RECORDS, "readwrite", function (s) { return s.put(rec); });
 }
 
 async function idbAll() {
-  const db = await idb();
-  return new Promise(function (resolve, reject) {
-    const tx = db.transaction(STORE, "readonly");
-    const req = tx.objectStore(STORE).getAll();
-    req.onsuccess = function () { resolve(req.result || []); };
-    req.onerror = function () { reject(req.error); };
-  });
+  return (await idbStore(STORE_RECORDS, "readonly", function (s) { return s.getAll(); })) || [];
 }
 
 async function idbGet(id) {
-  const db = await idb();
-  return new Promise(function (resolve, reject) {
-    const tx = db.transaction(STORE, "readonly");
-    const req = tx.objectStore(STORE).get(id);
-    req.onsuccess = function () { resolve(req.result || null); };
-    req.onerror = function () { reject(req.error); };
-  });
+  return (await idbStore(STORE_RECORDS, "readonly", function (s) { return s.get(id); })) || null;
+}
+
+/* 通用表读写：草稿 / 收藏 / 设置 */
+async function idbPutRow(store, row) {
+  await idbStore(store, "readwrite", function (s) { return s.put(row); });
+}
+
+async function idbAllRows(store) {
+  return (await idbStore(store, "readonly", function (s) { return s.getAll(); })) || [];
+}
+
+async function idbGetRow(store, key) {
+  return (await idbStore(store, "readonly", function (s) { return s.get(key); })) || null;
+}
+
+async function idbDeleteRow(store, key) {
+  await idbStore(store, "readwrite", function (s) { return s.delete(key); });
+}
+
+/* 发帖草稿：关闭弹窗 / 刷新后自动回填，发布成功后清除 */
+async function draftSave(payload) {
+  await idbPutRow(STORE_DRAFTS, Object.assign({ id: "post", updatedAt: Date.now() }, payload));
+}
+
+async function draftLoad() {
+  return await idbGetRow(STORE_DRAFTS, "post");
+}
+
+async function draftClear() {
+  await idbDeleteRow(STORE_DRAFTS, "post");
+}
+
+/* 本地收藏：与云端点赞互为镜像，离线也能记住本人收藏过的帖子 */
+async function favoriteList() {
+  return await idbAllRows(STORE_FAVORITES);
+}
+
+async function favoriteToggle(postId, meta) {
+  const existing = await idbGetRow(STORE_FAVORITES, postId);
+  if (existing) {
+    await idbDeleteRow(STORE_FAVORITES, postId);
+    return false;
+  }
+  await idbPutRow(STORE_FAVORITES, Object.assign({ id: postId, createdAt: Date.now() }, meta));
+  return true;
+}
+
+/* 界面偏好 / 最近关键词 */
+async function settingsGet(key, fallback) {
+  const row = await idbGetRow(STORE_SETTINGS, key);
+  return row && row.value !== undefined ? row.value : fallback;
+}
+
+async function settingsSet(key, value) {
+  await idbPutRow(STORE_SETTINGS, { key: key, value: value, updatedAt: Date.now() });
 }
 
 /* ---------- 图片小工具 ---------- */
@@ -429,6 +491,13 @@ const API = {
   localSave: idbPut,
   localList: idbAll,
   localGet: idbGet,
+  localDraftSave: draftSave,
+  localDraftLoad: draftLoad,
+  localDraftClear: draftClear,
+  localFavoriteList: favoriteList,
+  localFavoriteToggle: favoriteToggle,
+  localSettingsGet: settingsGet,
+  localSettingsSet: settingsSet,
   localMarkSynced: async function (id, cloudId) {
     const rec = await idbGet(id);
     if (rec) await idbPut(Object.assign({}, rec, { synced: true, cloudId: cloudId || null }));
