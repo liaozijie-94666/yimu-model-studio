@@ -447,27 +447,31 @@ const API = {
   forumPublicUrl: forumPublicUrl
 };
 
-/* 云端客户端改为后台加载：先把本机层交给界面，CDN 慢也不拖住首屏 */
+/* 云端客户端改为后台加载：先把本机层交给界面，CDN 慢也不拖住首屏；
+   8 秒仍未就绪就按失败降级，避免页面一直停在「正在加载」。 */
 let cloudPromise = null;
 function loadCloud() {
   if (!configured) return Promise.resolve();
   if (cloudPromise) return cloudPromise;
-  cloudPromise = import("/assets/vendor/supabase.mjs")
-    .then(function (mod) {
-      client = mod.createClient(
-        String(CFG.supabaseUrl).replace(/\/+$/, ""),
-        CFG.supabaseAnonKey
-      );
-      client.auth.getSession().then(function ({ data }) {
-        currentUser = data && data.session ? data.session.user : null;
-        authListeners.forEach(function (cb) { cb(currentUser); });
-      });
-      client.auth.onAuthStateChange(function (_event, session) {
-        currentUser = session ? session.user : null;
-        authListeners.forEach(function (cb) { cb(currentUser); });
-        if (session) migrateLocal();
-      });
-    })
+  var ready = import("/assets/vendor/supabase.mjs").then(function (mod) {
+    client = mod.createClient(
+      String(CFG.supabaseUrl).replace(/\/+$/, ""),
+      CFG.supabaseAnonKey
+    );
+    client.auth.getSession().then(function ({ data }) {
+      currentUser = data && data.session ? data.session.user : null;
+      authListeners.forEach(function (cb) { cb(currentUser); });
+    });
+    client.auth.onAuthStateChange(function (_event, session) {
+      currentUser = session ? session.user : null;
+      authListeners.forEach(function (cb) { cb(currentUser); });
+      if (session) migrateLocal();
+    });
+  });
+  var timeout = new Promise(function (_, reject) {
+    setTimeout(function () { reject(new Error("云端客户端加载超时（8 秒）")); }, 8000);
+  });
+  cloudPromise = Promise.race([ready, timeout])
     .catch(function (err) {
       console.warn("Supabase 客户端加载失败，仅使用本机存档：", err);
       client = null;

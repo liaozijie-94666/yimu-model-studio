@@ -82,7 +82,7 @@ node server/local-server.js
 打开 `http://localhost:8787/studio.html` → 展开「接入真实的生成接口」→ 接口地址填 `http://localhost:8787/api` → 保存 → 测试连通 → 生成。
 默认供应商是 `mock`：链路是真的（上传 → POST → 服务端校验 → 返回 → 下载），只是返回示例图。这一层跑通，再换真供应商就只剩一个函数要改。
 
-Supabase 客户端已本地打包到 `assets/vendor/supabase.mjs`（浏览器直连本地文件，不再走 esm.sh 等运行时 CDN）。升级 `@supabase/supabase-js` 后，先 `npm install`，再执行 `node tools/build-vendor.cjs` 重新生成该产物即可。
+Supabase 客户端已本地打包到 `assets/vendor/supabase.mjs`（浏览器直连本地文件，不再走 esm.sh 等运行时 CDN）。本站未用到实时订阅，`tools/build-vendor.cjs` 用 `tools/realtime-stub.mjs` 空桩替换 `@supabase/realtime-js`（连带 phoenix WebSocket），把包体从约 227KB 压到约 169KB；三个页面 `<link rel="modulepreload">` 预拉该模块，云端客户端 8 秒未就绪即降级为本机模式，不卡在加载态。升级 `@supabase/supabase-js` 后，先 `npm install`，再执行 `node tools/build-vendor.cjs` 重新生成该产物即可。
 
 **3. 部署到 Netlify**
 ```bash

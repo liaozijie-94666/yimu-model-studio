@@ -11,7 +11,7 @@ var root = path.resolve(__dirname, "..");
 var out = path.join(root, "public");
 
 /* 白名单：要发布的静态文件 / 目录 */
-var FILES = ["index.html", "landing.html", "login.html", "studio.html", "forum.html", "reset.html", "netlify.toml"];
+var FILES = ["index.html", "landing.html", "login.html", "studio.html", "forum.html", "reset.html", "netlify.toml", "_headers"];
 var DIRS = ["assets"];
 
 fs.rmSync(out, { recursive: true, force: true });

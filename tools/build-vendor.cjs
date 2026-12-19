@@ -10,6 +10,7 @@ const esbuild = require(esbuildPath);
 const root = path.resolve(__dirname, "..");
 const entry = path.join(root, "node_modules", "@supabase", "supabase-js", "dist", "index.mjs");
 const outfile = path.join(root, "assets", "vendor", "supabase.mjs");
+const realtimeStub = path.join(root, "tools", "realtime-stub.mjs");
 
 esbuild
   .build({
@@ -20,7 +21,8 @@ esbuild
     minify: true,
     legalComments: "none",
     outfile: outfile,
-    logLevel: "warning"
+    logLevel: "warning",
+    alias: { "@supabase/realtime-js": realtimeStub }
   })
   .then(function () {
     console.log("vendor 产物：assets/vendor/supabase.mjs");
