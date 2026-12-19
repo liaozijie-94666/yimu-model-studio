@@ -304,6 +304,13 @@ EdgeOne Pages 的可用工具只接受**一份 HTML 文本**，不能传目录�
 - **为什么必须传 `-AccountId`**：最小权限 token 调 `/client/v4/accounts` 返回 `success=true` 但 `result` 为空数组，`/memberships`、`/user` 都是 403，`wrangler whoami` 也只提示缺 `User Details:Read`。这不是 token 无效，是 Pages 权限本身不含账号读取；账号 ID 要从 dashboard 打开 Workers & Pages 后看地址栏那串 32 位十六进制。
 - **环境变量**：见上文「真实出图已接通」，已写入并生效。
 
+### 桌面版打包与下载
+
+- **壳工程**：`desktop/main.js`（Electron 主进程）+ `desktop/preload.js`（注入 `window.YIMU_DESKTOP` 与云端接口基址）；窗口加载随包分发的本地 `public/index.html`，登录、社区与生成接口仍访问云端演示环境。
+- **出包**：`npm run dist`（先 `build:site` 重建 `public/`，再 electron-builder），产物在 `dist-desktop/`：`yimu-setup-${version}.exe`（NSIS 安装包，可选安装目录、建快捷方式）与 `yimu-portable-${version}.exe`（免安装便携版）。
+- **托管方式**：Cloudflare Pages 单文件上限 25 MiB，75 MB 安装包放不进静态站点；安装包上传到 GitHub Releases（v1.0.0），站点导航 / 首屏 / 收尾 CTA / 登录门禁页的「下载桌面版」按钮指向 Release 资产直链，便携版与历史版本在 Release 页查看。
+- **更新版本**：改完源码 → `npm run dist` 重打 → 在 Release 页上传新资产（版本号对齐 `package.json`），站点按钮链接随版本号更新。
+
 ### 换平台的通用做法
 
 站点要带真实接口，必须用支持服务端函数的平台（Netlify / Cloudflare Pages / Vercel / 自建）。前端一行都不用改：`assets/js/config.js` 里 `apiBase` 留空是演示模式，填 `"/api"`（同源）或完整地址就走真实接口。

@@ -41,10 +41,10 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "衣模 YIMU",
-      "artifactName": "衣模YIMU-安装包-${version}.exe"
+      "artifactName": "yimu-setup-${version}.exe"
     },
     "portable": {
-      "artifactName": "衣模YIMU-便携版-${version}.exe"
+      "artifactName": "yimu-portable-${version}.exe"
     }
   },
   "dependencies": {
