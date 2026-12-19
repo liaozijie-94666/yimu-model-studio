@@ -88,18 +88,21 @@ export default {
         return reply(env, 405, { error: { message: "只接受 GET 或 POST" } });
       }
       let query = "";
+      let providerOverride = "";
       if (request.method === "GET") {
         query = url.searchParams.get("query") || "";
+        providerOverride = url.searchParams.get("provider") || "";
       } else {
         let payload;
         try {
           payload = JSON.parse((await request.text()) || "{}");
           query = payload.query || "";
+          providerOverride = payload.provider || "";
         } catch (e) {
           return reply(env, 400, { error: { message: "请求体不是合法 JSON" } });
         }
       }
-      const cfg = imgSearch.getConfig(env);
+      const cfg = imgSearch.getConfig(env, { provider: providerOverride });
       try {
         const result = await imgSearch.searchImages(query, cfg);
         return reply(env, 200, result);

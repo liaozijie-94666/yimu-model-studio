@@ -177,9 +177,11 @@ var server = http.createServer(function (req, res) {
       return;
     }
     var query = "";
-    var cfg = imgSearch.getConfig(process.env);
-    var runSearch = function (q) {
-      imgSearch.searchImages(q, cfg)
+    var providerOverride = "";
+    var cfg = imgSearch.getConfig(process.env, { provider: providerOverride });
+    var runSearch = function (q, provider) {
+      var runCfg = provider ? imgSearch.getConfig(process.env, { provider: provider }) : cfg;
+      imgSearch.searchImages(q, runCfg)
         .then(function (result) { sendJson(res, 200, result); })
         .catch(function (err) {
           var status = err && err.status ? err.status : 500;
@@ -187,13 +189,13 @@ var server = http.createServer(function (req, res) {
         });
     };
     if (req.method === "GET") {
-      runSearch(url.searchParams.get("query") || "");
+      runSearch(url.searchParams.get("query") || "", url.searchParams.get("provider") || "");
     } else {
       readBody(req)
         .then(function (text) {
           var payload;
           try { payload = JSON.parse(text || "{}"); } catch (e) { throw imgSearch.HttpError(400, "请求体不是合法 JSON"); }
-          runSearch(payload.query || "");
+          runSearch(payload.query || "", payload.provider || "");
         })
         .catch(function (err) {
           var status = err && err.status ? err.status : 500;

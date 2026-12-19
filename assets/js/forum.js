@@ -397,10 +397,14 @@
     renderFlow();
     renderList();
 
+    var controller = ("AbortController" in window) ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+
     fetch(apiBase() + "/image-search", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: q })
+      body: JSON.stringify({ query: q }),
+      signal: controller ? controller.signal : undefined
     })
       .then(function (res) {
         return res.json().then(function (data) { return { ok: res.ok, status: res.status, data: data }; });
@@ -410,9 +414,16 @@
         state.net = { status: "done", query: q, images: r.data.images || [], message: "" };
       })
       .catch(function (err) {
-        state.net = { status: "error", query: q, images: [], message: friendly(err) };
+        var message = (err && err.name === "AbortError")
+          ? "联网搜索超时（20 秒），网络较慢，请稍后重试"
+          : friendly(err);
+        state.net = { status: "error", query: q, images: [], message: message };
       })
-      .then(function () { renderFlow(); renderList(); });
+      .then(function () {
+        if (timer) clearTimeout(timer);
+        renderFlow();
+        renderList();
+      });
   }
 
   function renderFlow() {
